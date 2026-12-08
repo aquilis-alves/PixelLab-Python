@@ -1,7 +1,7 @@
 """Classe Imagem - Projeto Final de Laboratório de Programação.
 
 Representa um arquivo de imagem (.jpg ou .png) e encapsula a validação,
-a abertura e o salvamento
+a abertura e o salvamento.
 
 Dependência: pip install pillow
 """
@@ -33,7 +33,10 @@ class Imagem:
             raise ImagemErro(f"Arquivo não encontrado: {self._caminho}")
         try:
             with Image.open(self._caminho) as img:
-                img.verify()  # checa se o arquivo não está corrompido
+                esperado = "PNG" if self.extensao == ".png" else "JPEG"
+                if img.format != esperado:
+                    raise ImagemErro("Formato da imagem incompatível.")
+                img.load() 
         except (UnidentifiedImageError, OSError) as e:
             raise ImagemErro(f"Arquivo de imagem inválido ou corrompido: {e}")
 
@@ -66,11 +69,7 @@ class Imagem:
 
     # ---------- operações ----------
     def abrir(self):
-        """Abre a imagem e devolve um objeto PIL.Image (cópia em memória).
-
-        Os filtros devem chamar este método para obter a imagem original
-        e devolver uma nova PIL.Image já filtrada.
-        """
+        #Abre a imagem e devolve um objeto PIL.Image (cópia em memória).
         try:
             with Image.open(self._caminho) as img:
                 return img.convert("RGB")
@@ -80,7 +79,7 @@ class Imagem:
     def salvar_resultado(self, imagem_pil, sufixo, diretorio=None):
         """Salva uma imagem filtrada como '<nome>_<sufixo><ext>'.
 
-        Por padrão salva no diretório atual do programa.
+        Por padrão salva no diretório atual do programa. Retorna o caminho do arquivo salvo.
         """
         diretorio = diretorio or os.getcwd()
         extensao = ".png" if self.extensao == ".png" else ".jpg"
@@ -99,7 +98,11 @@ class Imagem:
             arquivos = os.listdir(diretorio)
         except OSError as e:
             raise ImagemErro(f"Não foi possível ler o diretório: {e}")
-        return sorted(a for a in arquivos if cls.extensao_valida(a))
+        return sorted(
+            a for a in arquivos
+            if cls.extensao_valida(a)
+            and os.path.isfile(os.path.join(diretorio, a))
+        )
 
     def __str__(self):
         largura, altura = self.dimensoes
