@@ -1,19 +1,8 @@
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
-class Filtros:
-    """
-    Faz a aplicacao dos filtros, voce deve enviar uma imagem da biblioteca Pillow
-    que vai retornar uma imagem filtrada.
-    """
 
-    # numero de cores da paleta do cartoon (menos = mais chapado).
-    NUM_CORES_CARTOON = 12
-    # se o prixel for mais escuro que o redor, vira traco preto (menos = mais tracos).
-    LIMIAR_LINHA = 8
-    # tamanho pra achar os tracos do cartoon (mais = traco mais grosso).
-    RAIO_VIZINHANCA_LINHA = 4
-    # forca das cores do cartoon, nesse caso ela ficam 30% mais vivas
-    SATURACAO_CARTOON = 1.3
+class FiltroBase:
+    # classe base pra nao precisar repetir as funcoes auxiliares em cada filtro
 
     #FUNCOES AUXILIARES
 
@@ -62,9 +51,19 @@ class Filtros:
         return bordas
 
 
-    #FUNCOES DE FILTRO
+#FUNCOES DE FILTRO:
 
-    def cartoon(self, imagem):
+class FiltroCartoon(FiltroBase):
+    # numero de cores da paleta do cartoon (menos = mais chapado).
+    NUM_CORES_CARTOON = 12
+    # se o prixel for mais escuro que o redor, vira traco preto (menos = mais tracos).
+    LIMIAR_LINHA = 8
+    # tamanho pra achar os tracos do cartoon (mais = traco mais grosso).
+    RAIO_VIZINHANCA_LINHA = 4
+    # forca das cores do cartoon, nesse caso ela ficam 30% mais vivas
+    SATURACAO_CARTOON = 1.3
+
+    def aplicar(self, imagem):
         """
         Filtro Cartoon:
             Vai suavizar as cores e criar bordas pretas.
@@ -107,7 +106,8 @@ class Filtros:
         return self._restaurar_alpha(resultado, alpha)
 
 
-    def negativa(self, imagem):
+class FiltroNegativo(FiltroBase):
+    def aplicar(self, imagem):
         """
         Filtro Negativo:
             Inverte as cores da imagem.
@@ -121,7 +121,8 @@ class Filtros:
         return self._restaurar_alpha(resultado, alpha)
 
 
-    def contorno(self, imagem):
+class FiltroContorno(FiltroBase):
+    def aplicar(self, imagem):
         """
         Modo Contorno:
             Realca apenas as bordas.
@@ -138,7 +139,8 @@ class Filtros:
         return self._restaurar_alpha(resultado, alpha)
 
 
-    def escala_de_cinza(self, imagem):
+class FiltroEscalaCinza(FiltroBase):
+    def aplicar(self, imagem):
         """
         Escala de Cinza:
             Mantem so a luminosidade
@@ -156,7 +158,8 @@ class Filtros:
         return self._restaurar_alpha(resultado, alpha)
 
 
-    def preto_e_branco(self, imagem):
+class FiltroPretoBranco(FiltroBase):
+    def aplicar(self, imagem):
         """
         Preto e Branco:
             Cada pixel vira apenas preto ou branco (sem tons de cinza).
@@ -176,7 +179,8 @@ class Filtros:
         return self._restaurar_alpha(resultado, alpha)
 
 
-    def blurred(self, imagem):
+class FiltroBlurred(FiltroBase):
+    def aplicar(self, imagem):
         """
         Modo Blurred:
             Desfoque gaussiano, que borra a imagem toda.
